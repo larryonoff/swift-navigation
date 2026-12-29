@@ -39,9 +39,28 @@
       _ state: Binding<AlertState<Value>?>,
       action handler: @escaping (Value?) -> Void
     ) -> some View {
+      alert(state, action: handler) { EmptyView() }
+    }
+
+    /// Presents additional SwiftUI actions before the buttons in the alert state.
+    ///
+    /// ```swift
+    /// .alert($alert, action: handleAlert) {
+    ///   TextField("Name", text: $draft)
+    /// }
+    /// ```
+    #if compiler(>=6)
+      @MainActor
+    #endif
+    public func alert<Value, Actions: View>(
+      _ state: Binding<AlertState<Value>?>,
+      action handler: @escaping (Value?) -> Void,
+      @ViewBuilder actions: () -> Actions
+    ) -> some View {
       alert(item: state) {
         Text($0.title)
       } actions: {
+        actions()
         ForEach($0.buttons) {
           Button($0, action: handler)
         }
@@ -69,9 +88,21 @@
       _ state: Binding<AlertState<Value>?>,
       action handler: @escaping @Sendable (Value?) async -> Void
     ) -> some View {
+      alert(state, action: handler) { EmptyView() }
+    }
+
+    /// Presents additional SwiftUI actions before the buttons in the alert state.
+    ///
+    /// Animated actions cannot be performed asynchronously.
+    public func alert<Value: Sendable, Actions: View>(
+      _ state: Binding<AlertState<Value>?>,
+      action handler: @escaping @Sendable (Value?) async -> Void,
+      @ViewBuilder actions: () -> Actions
+    ) -> some View {
       alert(item: state) {
         Text($0.title)
       } actions: {
+        actions()
         ForEach($0.buttons) {
           Button($0, action: handler)
         }
