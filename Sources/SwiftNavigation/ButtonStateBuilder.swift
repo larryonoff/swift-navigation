@@ -30,3 +30,18 @@ public enum ButtonStateBuilder<Action> {
     component ?? []
   }
 }
+
+extension ButtonStateBuilder {
+  @_disfavoredOverload
+  public static func buildExpression(_ field: TextFieldState) -> TextFieldState {
+    field
+  }
+
+  @_disfavoredOverload
+  public static func buildBlock(
+    _ field: TextFieldState,
+    _ buttons: [ButtonState<Action>]...
+  ) -> (TextFieldState, [ButtonState<Action>]) {
+    (field, buttons.flatMap { $0 })
+  }
+}

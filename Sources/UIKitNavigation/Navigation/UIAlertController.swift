@@ -29,6 +29,21 @@
         message: state.message.map { String(state: $0) },
         preferredStyle: .alert
       )
+      #if os(iOS) || os(visionOS)
+        if #available(iOS 16, *), let field = state.textField {
+          addTextField { textField in
+            textField.placeholder = String(state: field.label)
+            textField.accessibilityLabel = field.label.accessibilityLabel.map { String(state: $0) }
+            textField.text = field.text
+            textField.addAction(
+              UIAction { [weak textField] _ in
+                field.text = textField?.text ?? ""
+              },
+              for: .editingChanged
+            )
+          }
+        }
+      #endif
       for button in state.buttons {
         addAction(UIAlertAction(button, action: handler))
       }

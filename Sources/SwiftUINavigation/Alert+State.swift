@@ -42,6 +42,11 @@
       alert(item: state) {
         Text($0.title)
       } actions: {
+        #if os(iOS) || os(macOS) || os(visionOS)
+          if #available(iOS 16, macOS 13, *), let field = $0.textField {
+            TextField(field)
+          }
+        #endif
         ForEach($0.buttons) {
           Button($0, action: handler)
         }
@@ -72,6 +77,11 @@
       alert(item: state) {
         Text($0.title)
       } actions: {
+        #if os(iOS) || os(macOS) || os(visionOS)
+          if #available(iOS 16, macOS 13, *), let field = $0.textField {
+            TextField(field)
+          }
+        #endif
         ForEach($0.buttons) {
           Button($0, action: handler)
         }

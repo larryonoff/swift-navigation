@@ -10,6 +10,9 @@
       var children: [(label: String?, value: Any)] = [
         ("title", self.title)
       ]
+      if let textField {
+        children.append(("textField", textField))
+      }
       if !self.buttons.isEmpty {
         children.append(("actions", self.buttons))
       }
@@ -21,6 +24,12 @@
         children: children,
         displayStyle: .struct
       )
+    }
+  }
+
+  extension TextFieldState: CustomDumpReflectable {
+    public var customDumpMirror: Mirror {
+      Mirror(self, children: ["label": label, "initialText": initialText], displayStyle: .struct)
     }
   }
 

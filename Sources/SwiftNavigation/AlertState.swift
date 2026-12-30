@@ -132,17 +132,20 @@ public import Foundation
 /// ```
 public struct AlertState<Action>: Identifiable {
   public let id: UUID
+  public let textField: TextFieldState?
   public var buttons: [ButtonState<Action>]
   public var message: TextState?
   public var title: TextState
 
   init(
     id: UUID,
+    textField: TextFieldState? = nil,
     buttons: [ButtonState<Action>],
     message: TextState?,
     title: TextState
   ) {
     self.id = id
+    self.textField = textField
     self.buttons = buttons
     self.message = message
     self.title = title
@@ -167,9 +170,43 @@ public struct AlertState<Action>: Identifiable {
     )
   }
 
+  /// Creates an alert with a text field followed by buttons.
+  ///
+  /// ```swift
+  /// alert = AlertState {
+  ///   TextState("Rename")
+  /// } actions: {
+  ///   TextFieldState(text: name) { TextState("Name") }
+  ///   ButtonState(action: .save) { TextState("Save") }
+  ///   ButtonState(role: .cancel) { TextState("Cancel") }
+  /// }
+  /// ```
+  ///
+  /// Read `alert?.textField?.text` while handling the save action. Typing does not send
+  /// actions or change the value used to initialize the field.
+  @available(iOS 16, macOS 13, *)
+  @available(tvOS, unavailable)
+  @available(watchOS, unavailable)
+  @_disfavoredOverload
+  public init(
+    title: () -> TextState,
+    @ButtonStateBuilder<Action> actions: () -> (TextFieldState, [ButtonState<Action>]),
+    message: (() -> TextState)? = nil
+  ) {
+    let (field, buttons) = actions()
+    self.init(
+      id: UUID(),
+      textField: TextFieldState(text: field.initialText) { field.label },
+      buttons: buttons,
+      message: message?(),
+      title: title()
+    )
+  }
+
   public func map<NewAction>(_ transform: (Action?) -> NewAction?) -> AlertState<NewAction> {
     AlertState<NewAction>(
       id: self.id,
+      textField: self.textField,
       buttons: self.buttons.map { $0.map(transform) },
       message: self.message,
       title: self.title
@@ -180,6 +217,7 @@ public struct AlertState<Action>: Identifiable {
 extension AlertState: Equatable where Action: Equatable {
   public static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.title == rhs.title
+      && lhs.textField == rhs.textField
       && lhs.message == rhs.message
       && lhs.buttons == rhs.buttons
   }
@@ -188,6 +226,7 @@ extension AlertState: Equatable where Action: Equatable {
 extension AlertState: Hashable where Action: Hashable {
   public func hash(into hasher: inout Hasher) {
     hasher.combine(self.title)
+    hasher.combine(self.textField)
     hasher.combine(self.message)
     hasher.combine(self.buttons)
   }
