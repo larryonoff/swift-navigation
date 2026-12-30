@@ -24,6 +24,25 @@
     }
   }
 
+  #if CasePaths
+    extension TextFieldAlertState: CustomDumpReflectable {
+      public var customDumpMirror: Mirror {
+        var children: [(label: String?, value: Any)] = [
+          ("title", title),
+          ("textField", textField),
+          ("submitButton", submitButton),
+        ]
+        if !buttons.isEmpty {
+          children.append(("buttons", buttons))
+        }
+        if let message {
+          children.append(("message", message))
+        }
+        return Mirror(self, children: children, displayStyle: .struct)
+      }
+    }
+  #endif
+
   extension ButtonState: CustomDumpReflectable {
     public var customDumpMirror: Mirror {
       var children: [(label: String?, value: Any)] = []
